@@ -1,0 +1,73 @@
+{
+  "regexPresets": [
+    {
+      "id": "rx_email",
+      "name": "Email 邮箱",
+      "pattern": "([a-zA-Z0-9._%+-]+)@([a-zA-Z0-9.-]+\\.[a-zA-Z]{2,})",
+      "sampleText": "Contact dev@codex.io or ops.team+alert@cloud.dev for keys.",
+      "description": "捕获用户名 ($1) 与域名 ($2)"
+    },
+    {
+      "id": "rx_semver",
+      "name": "SemVer 版本号",
+      "pattern": "v?(\\d+)\\.(\\d+)\\.(\\d+)(?:-([0-9A-Za-z.-]+))?",
+      "sampleText": "Upgrading Kotlin 2.0.21, Compose v1.7.0-rc01 and Gradle 8.11.1",
+      "description": "匹配主/次/修订号及可选预发布标签"
+    },
+    {
+      "id": "rx_ipv4",
+      "name": "IPv4 地址",
+      "pattern": "\\b(?:(?:25[0-5]|2[0-4]\\d|[01]?\\d\\d?)\\.){3}(?:25[0-5]|2[0-4]\\d|[01]?\\d\\d?)\\b",
+      "sampleText": "Gateway 192.168.1.1 -> DNS 8.8.8.8 (Invalid: 999.12.0.1)",
+      "description": "严格限制 0~255 每段范围"
+    },
+    {
+      "id": "rx_iso_date",
+      "name": "ISO-8601 日期",
+      "pattern": "(\\d{4})-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])",
+      "sampleText": "Release window: 2026-12-03, Hotfix: 2026-01-19 (skip 2026-13-40)",
+      "description": "校验年月合法范围并捕获年/月/日"
+    },
+    {
+      "id": "rx_hex_color",
+      "name": "Hex 颜色值",
+      "pattern": "#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3})\\b",
+      "sampleText": "Tokens: #38BDF8, #34D399, #FFF, #FF0F172A, invalid #12G",
+      "description": "支持 #RGB / #RRGGBB / #AARRGGBB"
+    },
+    {
+      "id": "rx_jwt",
+      "name": "JWT 令牌段",
+      "pattern": "\\beyJ[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\b",
+      "sampleText": "Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1c2VyIn0.sig123_abc",
+      "description": "识别三段式 Base64URL JWT Token"
+    }
+  ],
+  "complexityEntries": [
+    { "name": "Array / Slice", "access": "O(1)", "search": "O(n)", "insert": "O(n)", "space": "O(n)", "note": "缓存友好，尾部均摊 O(1)" },
+    { "name": "HashMap / Dict", "access": "N/A", "search": "O(1)*", "insert": "O(1)*", "space": "O(n)", "note": "*哈希极端冲突退化为 O(n)" },
+    { "name": "Binary Heap", "access": "Peek O(1)", "search": "O(n)", "insert": "O(log n)", "space": "O(n)", "note": "Top-K 与优先队列主力" },
+    { "name": "Balanced BST", "access": "O(log n)", "search": "O(log n)", "insert": "O(log n)", "space": "O(n)", "note": "支持有序区间扫描" },
+    { "name": "Trie 前缀树", "access": "N/A", "search": "O(L)", "insert": "O(L)", "space": "O(Σ·L·N)", "note": "L 为单词长度，自动补全专用" },
+    { "name": "Binary Search", "access": "—", "search": "O(log n)", "insert": "—", "space": "O(1)", "note": "前提：单调有序数组" },
+    { "name": "Quick Sort", "access": "平均 O(n log n)", "search": "最坏 O(n²)", "insert": "原地*", "space": "O(log n)", "note": "实际常数极小，不稳定" },
+    { "name": "Merge Sort", "access": "稳定 O(n log n)", "search": "最坏 O(n log n)", "insert": "外部排序", "space": "O(n)", "note": "稳定排序，适合链表/外排" }
+  ],
+  "httpStatusCodes": [
+    { "code": 200, "title": "OK", "category": "2xx 成功", "meaning": "请求成功并返回期望资源载荷。", "fixTip": "GET/PUT 成功标准返回。" },
+    { "code": 201, "title": "Created", "category": "2xx 成功", "meaning": "成功创建新资源，通常附带 Location 头。", "fixTip": "POST 创建接口推荐返回。" },
+    { "code": 204, "title": "No Content", "category": "2xx 成功", "meaning": "处理成功但响应体必须为空。", "fixTip": "DELETE 成功或心跳响应首选。" },
+    { "code": 304, "title": "Not Modified", "category": "3xx 重定向", "meaning": "ETag / Last-Modified 命中缓存。", "fixTip": "客户端直接复用本地缓存副本。" },
+    { "code": 400, "title": "Bad Request", "category": "4xx 客户端", "meaning": "请求语法、参数格式或字段校验不通过。", "fixTip": "检查 JSON Schema、类型与必填项。" },
+    { "code": 401, "title": "Unauthorized", "category": "4xx 客户端", "meaning": "缺少有效身份凭证（未登录或 Token 过期）。", "fixTip": "刷新 Access Token 或重新登录。" },
+    { "code": 403, "title": "Forbidden", "category": "4xx 客户端", "meaning": "已认证但无权限访问目标资源。", "fixTip": "核对 RBAC 角色或 CSRF/CORS 策略。" },
+    { "code": 404, "title": "Not Found", "category": "4xx 客户端", "meaning": "路由不存在或目标实体 ID 不存在。", "fixTip": "核对 URL 路径拼写与资源 ID。" },
+    { "code": 409, "title": "Conflict", "category": "4xx 客户端", "meaning": "资源版本或唯一性约束冲突（乐观锁失败）。", "fixTip": "拉取最新版本后合并再重试。" },
+    { "code": 422, "title": "Unprocessable Entity", "category": "4xx 客户端", "meaning": "JSON 格式合法但业务语义规则校验失败。", "fixTip": "返回字段级 errors 数组定位字段。" },
+    { "code": 429, "title": "Too Many Requests", "category": "4xx 客户端", "meaning": "触发网关限流阈值。", "fixTip": "读取 Retry-After 头并采用退避重试。" },
+    { "code": 500, "title": "Internal Server Error", "category": "5xx 服务端", "meaning": "服务端未捕获异常或内部崩溃。", "fixTip": "根据 TraceId 查服务端异常堆栈。" },
+    { "code": 502, "title": "Bad Gateway", "category": "5xx 服务端", "meaning": "反向代理/网关从上游收到无效响应。", "fixTip": "检查上游进程是否崩溃或端口未就绪。" },
+    { "code": 503, "title": "Service Unavailable", "category": "5xx 服务端", "meaning": "服务过载、熔断降级或停机维护中。", "fixTip": "检查健康探针与连接池饱和度。" },
+    { "code": 504, "title": "Gateway Timeout", "category": "5xx 服务端", "meaning": "网关等待上游服务响应超时。", "fixTip": "排查上游慢 SQL、死锁或调优超时链路。" }
+  ]
+}

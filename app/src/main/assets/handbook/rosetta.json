@@ -1,0 +1,101 @@
+{
+  "languages": [
+    { "id": "kotlin", "label": "Kotlin" },
+    { "id": "python", "label": "Python" },
+    { "id": "rust", "label": "Rust" },
+    { "id": "go", "label": "Go" },
+    { "id": "typescript", "label": "TypeScript" },
+    { "id": "java", "label": "Java" },
+    { "id": "cpp", "label": "C++20" },
+    { "id": "swift", "label": "Swift" },
+    { "id": "dart", "label": "Dart" },
+    { "id": "csharp", "label": "C#" }
+  ],
+  "concepts": [
+    {
+      "id": "variables",
+      "title": "变量与不可变常量",
+      "description": "不同语言如何区分只读绑定、可变变量与编译期常量",
+      "snippets": {
+        "kotlin": "val immutable = 42\nvar mutableCount = 0\nconst val MAX_RETRY = 3",
+        "python": "count = 0\nMAX_RETRY: Final[int] = 3  # 约定全大写常量",
+        "rust": "let immutable = 42;\nlet mut mutable_count = 0;\nconst MAX_RETRY: usize = 3;",
+        "go": "immutable := 42\nvar mutableCount = 0\nconst maxRetry = 3",
+        "typescript": "const immutable = 42;\nlet mutableCount = 0;\nconst CONFIG = { retry: 3 } as const;",
+        "java": "final int immutable = 42;\nvar mutableCount = 0;\nstatic final int MAX_RETRY = 3;",
+        "cpp": "const int immutable = 42;\nint mutableCount = 0;\nconstexpr int MAX_RETRY = 3;",
+        "swift": "let immutable = 42\nvar mutableCount = 0\nstatic let maxRetry = 3",
+        "dart": "final immutable = 42;\nvar mutableCount = 0;\nconst maxRetry = 3;",
+        "csharp": "readonly int _immutable = 42;\nvar mutableCount = 0;\nconst int MaxRetry = 3;"
+      }
+    },
+    {
+      "id": "errors",
+      "title": "空值安全与错误处理",
+      "description": "Throwable 异常流 vs Result/Option 值类型返回",
+      "snippets": {
+        "kotlin": "val len: Int = name?.length ?: 0\nval result = runCatching { parse(input) }.getOrElse { fallback }",
+        "python": "length = len(name) if name is not None else 0\ntry:\n    val = parse(raw)\nexcept ValueError as err:\n    handle(err)",
+        "rust": "let len = name.map(|s| s.len()).unwrap_or(0);\nlet val = parse(raw)?;",
+        "go": "val, err := parse(raw)\nif err != nil {\n    return fmt.Errorf(\"parse failed: %w\", err)\n}",
+        "typescript": "const len = name?.length ?? 0;\ntry {\n  const val = parse(raw);\n} catch (err) { handle(err); }",
+        "java": "int len = Optional.ofNullable(name).map(String::length).orElse(0);\ntry { parse(raw); } catch (IllegalArgumentException e) { handle(e); }",
+        "cpp": "std::optional<std::string> name;\nsize_t len = name ? name->size() : 0;\n// C++23 引入 std::expected<T, E>",
+        "swift": "let len = name?.count ?? 0\nguard let val = try? parse(raw) else { return }",
+        "dart": "final len = name?.length ?? 0;\ntry { parse(raw); } on FormatException catch (e) { handle(e); }",
+        "csharp": "int len = name?.Length ?? 0;\ntry { Parse(raw); } catch (FormatException ex) { Handle(ex); }"
+      }
+    },
+    {
+      "id": "collections",
+      "title": "集合过滤与映射 (Filter & Map)",
+      "description": "对列表提取偶数的平方——最经典的声明式集合变换",
+      "snippets": {
+        "kotlin": "val squares = nums.filter { it % 2 == 0 }.map { it * it }",
+        "python": "squares = [x * x for x in nums if x % 2 == 0]",
+        "rust": "let squares: Vec<i32> = nums.iter()\n    .filter(|&&x| x % 2 == 0)\n    .map(|&x| x * x)\n    .collect();",
+        "go": "var squares []int\nfor _, x := range nums {\n    if x%2 == 0 { squares = append(squares, x*x) }\n}",
+        "typescript": "const squares = nums.filter((x) => x % 2 === 0).map((x) => x * x);",
+        "java": "var squares = nums.stream()\n    .filter(x -> x % 2 == 0)\n    .map(x -> x * x)\n    .toList();",
+        "cpp": "auto squares = nums\n    | std::views::filter([](int x){ return x % 2 == 0; })\n    | std::views::transform([](int x){ return x * x; });",
+        "swift": "let squares = nums.filter { $0 % 2 == 0 }.map { $0 * $0 }",
+        "dart": "final squares = nums.where((x) => x.isEven).map((x) => x * x).toList();",
+        "csharp": "var squares = nums.Where(x => x % 2 == 0).Select(x => x * x).ToList();"
+      }
+    },
+    {
+      "id": "async",
+      "title": "并发与异步等待",
+      "description": "并发发起两个异步任务并聚合结果",
+      "snippets": {
+        "kotlin": "coroutineScope {\n    val a = async { fetchA() }\n    val b = async { fetchB() }\n    combine(a.await(), b.await())\n}",
+        "python": "a, b = await asyncio.gather(fetch_a(), fetch_b())\nreturn combine(a, b)",
+        "rust": "let (a, b) = tokio::join!(fetch_a(), fetch_b());\ncombine(a, b)",
+        "go": "chA, chB := make(chan A, 1), make(chan B, 1)\ngo func() { chA <- fetchA() }()\ngo func() { chB <- fetchB() }()\ncombine(<-chA, <-chB)",
+        "typescript": "const [a, b] = await Promise.all([fetchA(), fetchB()]);\nreturn combine(a, b);",
+        "java": "var a = CompletableFuture.supplyAsync(this::fetchA);\nvar b = CompletableFuture.supplyAsync(this::fetchB);\na.thenCombine(b, this::combine).join();",
+        "cpp": "auto fa = std::async(std::launch::async, fetchA);\nauto fb = std::async(std::launch::async, fetchB);\ncombine(fa.get(), fb.get());",
+        "swift": "async let a = fetchA()\nasync let b = fetchB()\nreturn await combine(a, b)",
+        "dart": "final results = await Future.wait([fetchA(), fetchB()]);\nreturn combine(results[0], results[1]);",
+        "csharp": "var taskA = FetchAAsync();\nvar taskB = FetchBAsync();\nawait Task.WhenAll(taskA, taskB);\nreturn Combine(taskA.Result, taskB.Result);"
+      }
+    },
+    {
+      "id": "models",
+      "title": "不可变数据模型",
+      "description": "定义携带默认值与结构化相等的数据结构",
+      "snippets": {
+        "kotlin": "data class User(val id: Int, val name: String = \"Guest\")",
+        "python": "@dataclass(frozen=True)\nclass User:\n    id: int\n    name: str = \"Guest\"",
+        "rust": "#[derive(Debug, Clone, PartialEq)]\nstruct User { id: u32, name: String }",
+        "go": "type User struct {\n    ID   int\n    Name string\n}",
+        "typescript": "interface User {\n  readonly id: number;\n  readonly name: string;\n}",
+        "java": "public record User(int id, String name) {}",
+        "cpp": "struct User {\n    int id;\n    std::string name = \"Guest\";\n    auto operator<=>(const User&) const = default;\n};",
+        "swift": "struct User: Equatable {\n    let id: Int\n    var name: String = \"Guest\"\n}",
+        "dart": "class User {\n  final int id;\n  final String name;\n  const User(this.id, {this.name = 'Guest'});\n}",
+        "csharp": "public record User(int Id, string Name = \"Guest\");"
+      }
+    }
+  ]
+}

@@ -1,0 +1,902 @@
+[
+  {
+    "id": "kotlin",
+    "name": "Kotlin",
+    "shortBadge": "KT",
+    "accentColorHex": "#8B5CF6",
+    "group": "MOBILE_FRONTEND",
+    "tagline": "现代 JVM 与 Android 首选，空安全、协程与 DSL 兼具优雅与工程效率",
+    "paradigm": "多范式 / 函数式 + OOP",
+    "typingDiscipline": "静态强类型 / 空安全",
+    "releaseYear": 2011,
+    "creator": "JetBrains",
+    "useCases": ["Android / Compose", "KMP 跨平台", "Ktor / Spring 服务端"],
+    "topics": [
+      {
+        "id": "kt_coroutines",
+        "title": "结构化并发与 Coroutines",
+        "category": "并发异步",
+        "difficulty": "Intermediate",
+        "summary": "使用 coroutineScope 与 async/await 并发执行多个挂起任务，任一子协程异常时自动取消兄弟协程，避免泄漏。",
+        "code": "suspend fun fetchProfileBundle(userId: String): ProfileBundle = coroutineScope {\n    val profileDeferred = async(Dispatchers.IO) { api.getProfile(userId) }\n    val badgesDeferred = async(Dispatchers.IO) { api.getBadges(userId) }\n    ProfileBundle(\n        profile = profileDeferred.await(),\n        badges = badgesDeferred.await()\n    )\n}",
+        "proTip": "切勿在业务层直接用 GlobalScope.launch；优先注入 CoroutineScope 或使用 viewModelScope。",
+        "versionTag": "Kotlin 2.0+"
+      },
+      {
+        "id": "kt_stateflow",
+        "title": "StateFlow 与 WhileSubscribed 状态流",
+        "category": "并发异步",
+        "difficulty": "Intermediate",
+        "summary": "将冷流 Flow 转换为热流 StateFlow，配合 WhileSubscribed(5000) 在页面退到后台 5 秒后自动停止上游采集，旋转屏幕不重拉。",
+        "code": "val uiState: StateFlow<HomeUiState> = repository.observeItems()\n    .map { items -> HomeUiState.Success(items) }\n    .catch { error -> emit(HomeUiState.Error(error.message)) }\n    .stateIn(\n        scope = viewModelScope,\n        started = SharingStarted.WhileSubscribed(5_000L),\n        initialValue = HomeUiState.Loading\n    )",
+        "proTip": "UI 层务必使用 collectAsStateWithLifecycle()，避免后台继续消费流。",
+        "versionTag": "Coroutines 1.9"
+      },
+      {
+        "id": "kt_sealed",
+        "title": "Sealed Hierarchy 与穷举 When",
+        "category": "类型内存",
+        "difficulty": "Core",
+        "summary": "sealed interface / class 限定所有子类必须位于同一包/模块内，配合 when 表达式可由编译器检查穷举性，杜绝遗漏分支。",
+        "code": "sealed interface LoadState<out T> {\n    data object Loading : LoadState<Nothing>\n    data class Ready<T>(val value: T) : LoadState<T>\n    data class Failed(val reason: String) : LoadState<Nothing>\n}\n\nfun renderLabel(state: LoadState<Int>): String = when (state) {\n    LoadState.Loading -> \"加载中...\"\n    is LoadState.Ready -> \"共 ${state.value} 条\"\n    is LoadState.Failed -> \"错误: ${state.reason}\"\n}",
+        "proTip": "无状态单例分支使用 data object 而非普通 object，可获得更清晰的 toString() 与一致性。",
+        "versionTag": "Kotlin 1.9+"
+      },
+      {
+        "id": "kt_scope",
+        "title": "作用域函数精准选型",
+        "category": "核心语法",
+        "difficulty": "Core",
+        "summary": "let 用于非空变换，apply 用于对象初始化配置，also 用于插入日志等副作用，run 用于在对象上下文计算返回值。",
+        "code": "val request = HttpRequest.Builder()\n    .apply {\n        url(\"https://api.devcodex.dev/v1/topics\")\n        timeoutMs = 3_000L\n    }\n    .build()\n    .also { built -> logger.debug(\"Prepared $built\") }\n\nval tokenLength = authHeader?.let { header -> header.removePrefix(\"Bearer \").length } ?: 0",
+        "proTip": "避免连续嵌套多层 it，超过两层时请显式命名 lambda 参数或拆成局部变量。",
+        "versionTag": "Core Idiom"
+      },
+      {
+        "id": "kt_value_class",
+        "title": "Inline Value Class 零开销强类型",
+        "category": "类型内存",
+        "difficulty": "Pro",
+        "summary": "使用 @JvmInline value class 包装 UserId、Email 等原始字符串或数值，编译期获得类型安全校验，运行期内联消除包装对象分配。",
+        "code": "@JvmInline\nvalue class UserId(val raw: String) {\n    init {\n        require(raw.isNotBlank()) { \"UserId cannot be blank\" }\n    }\n}\n\nfun loadPermissions(userId: UserId, orgId: String) {\n    // 编译期防止把 orgId 误传给 userId\n}",
+        "proTip": "当 value class 作为泛型参数或可空类型传递时，JVM 仍会触发装箱。",
+        "versionTag": "Kotlin 1.5+"
+      }
+    ]
+  },
+  {
+    "id": "python",
+    "name": "Python",
+    "shortBadge": "PY",
+    "accentColorHex": "#3B82F6",
+    "group": "SCRIPT_DATA",
+    "tagline": "简洁高表达力，统治 AI、自动化脚本、数据分析与快速后端原型",
+    "paradigm": "多范式 / 动态脚本",
+    "typingDiscipline": "动态强类型 + 可选 Type Hints",
+    "releaseYear": 1991,
+    "creator": "Guido van Rossum",
+    "useCases": ["AI / 机器学习", "自动化运维", "FastAPI 后端", "数据处理"],
+    "topics": [
+      {
+        "id": "py_comprehension",
+        "title": "推导式与惰性生成器",
+        "category": "核心语法",
+        "difficulty": "Core",
+        "summary": "列表/字典推导式替代冗长循环；面对海量数据时将 [] 改为 () 成为生成器表达式，按需逐项产出以节省内存。",
+        "code": "scores = {\"alice\": 92, \"bob\": 58, \"carol\": 87}\npassed = {name: score for name, score in scores.items() if score >= 60}\n\n# 惰性流式读取大文件，不一次性载入内存\nerror_count = sum(1 for line in open(\"app.log\") if \"ERROR\" in line)",
+        "proTip": "推导式超过两层嵌套就应拆为普通函数，否则可读性急剧下降。",
+        "versionTag": "Python 3.x"
+      },
+      {
+        "id": "py_decorator",
+        "title": "装饰器与 functools.wraps",
+        "category": "实战模式",
+        "difficulty": "Intermediate",
+        "summary": "装饰器用于无侵入式添加缓存、鉴权或耗时统计。使用 @wraps(func) 可保留原函数名称、文档字符串和签名。",
+        "code": "from functools import wraps\nimport time\n\ndef measure_latency(func):\n    @wraps(func)\n    def wrapper(*args, **kwargs):\n        start = time.perf_counter()\n        try:\n            return func(*args, **kwargs)\n        finally:\n            elapsed_ms = (time.perf_counter() - start) * 1000\n            print(f\"{func.__name__} took {elapsed_ms:.2f}ms\")\n    return wrapper",
+        "proTip": "切勿使用可变对象（如 list/dict）作为函数默认参数！应设为 None 并在函数体内初始化。",
+        "versionTag": "Python 3.8+"
+      },
+      {
+        "id": "py_asyncio",
+        "title": "Asyncio TaskGroup 结构化并发",
+        "category": "并发异步",
+        "difficulty": "Intermediate",
+        "summary": "Python 3.11+ 引入 asyncio.TaskGroup，相比 gather() 提供更安全的异常传播与自动取消保证。",
+        "code": "import asyncio\n\nasync def fetch_service(name: str, delay: float) -> str:\n    await asyncio.sleep(delay)\n    return f\"{name}:ok\"\n\nasync def main() -> list[str]:\n    async with asyncio.TaskGroup() as group:\n        tasks = [group.create_task(fetch_service(svc, 0.2)) for svc in (\"auth\", \"db\", \"cache\")]\n    return [task.result() for task in tasks]",
+        "proTip": "CPU 密集型计算不要直接放进 asyncio 事件循环，应通过 ProcessPoolExecutor 或 asyncio.to_thread 卸载。",
+        "versionTag": "Python 3.11+"
+      },
+      {
+        "id": "py_dataclass",
+        "title": "Frozen Dataclass 与 Slots 优化",
+        "category": "类型内存",
+        "difficulty": "Core",
+        "summary": "@dataclass(frozen=True, slots=True) 自动生成不可变值对象与哈希支持，同时消除 __dict__ 显著降低内存占用。",
+        "code": "from dataclasses import dataclass\n\n@dataclass(frozen=True, slots=True)\nclass Point3D:\n    x: float\n    y: float\n    z: float = 0.0\n\n    def norm_squared(self) -> float:\n        return self.x ** 2 + self.y ** 2 + self.z ** 2",
+        "proTip": "若需要可哈希对象用作 dict 键或 set 元素，frozen=True 不可或缺。",
+        "versionTag": "Python 3.10+"
+      },
+      {
+        "id": "py_match",
+        "title": "结构化模式匹配 (match-case)",
+        "category": "核心语法",
+        "difficulty": "Intermediate",
+        "summary": "类似 Rust 的解构能力，可根据字典结构、序列长度和守卫条件清晰分派复杂事件载荷。",
+        "code": "def handle_event(event: dict) -> str:\n    match event:\n        case {\"type\": \"click\", \"pos\": [x, y]} if x >= 0 and y >= 0:\n            return f\"Click at ({x}, {y})\"\n        case {\"type\": \"key\", \"code\": code}:\n            return f\"Key pressed: {code}\"\n        case _:\n            return \"Ignored unknown event\"",
+        "proTip": "注意 case Point(x, y) 匹配类属性时依赖类的 __match_args__（dataclass 默认自带）。",
+        "versionTag": "Python 3.10+"
+      }
+    ]
+  },
+  {
+    "id": "rust",
+    "name": "Rust",
+    "shortBadge": "RS",
+    "accentColorHex": "#F97316",
+    "group": "SYSTEMS_BACKEND",
+    "tagline": "无需 GC 的内存安全系统语言，所有权模型与零成本抽象兼具极致性能",
+    "paradigm": "系统编程 / 函数式特征",
+    "typingDiscipline": "静态强类型 / 仿射所有权",
+    "releaseYear": 2015,
+    "creator": "Graydon Hoare / Rust Foundation",
+    "useCases": ["系统内核/CLI", "WebAssembly", "高性能后端与代理"],
+    "topics": [
+      {
+        "id": "rs_ownership",
+        "title": "所有权与借用规则 (Borrow Checker)",
+        "category": "类型内存",
+        "difficulty": "Core",
+        "summary": "同一时刻，一个值只能拥有一个所有者；要么存在任意多个不可变借用 (&T)，要么仅存在唯一一个可变借用 (&mut T)。",
+        "code": "fn append_tag(buffer: &mut String, tag: &str) {\n    buffer.push_str(tag);\n}\n\nfn main() {\n    let mut title = String::from(\"DevCodex\");\n    let preview: &str = &title;       // 不可变借用\n    println!(\"Preview: {preview}\");    // 最后一次使用 preview（NLL 结束）\n    append_tag(&mut title, \" v2\");   // 安全获取可变借用\n}",
+        "proTip": "得益于 Non-Lexical Lifetimes (NLL)，借用的生命周期结束于最后一次使用点而非花括号末尾。",
+        "versionTag": "Rust 2021+"
+      },
+      {
+        "id": "rs_result",
+        "title": "Result、Option 组合子与 ? 运算符",
+        "category": "实战模式",
+        "difficulty": "Core",
+        "summary": "Rust 没有异常机制，通过 Result<T, E> 显式建模可恢复错误，? 运算符可在失败时自动通过 From 转换并提前返回。",
+        "code": "use std::fs;\nuse std::num::ParseIntError;\n\nfn read_port(path: &str) -> Result<u16, String> {\n    let content = fs::read_to_string(path).map_err(|e| e.to_string())?;\n    content\n        .trim()\n        .parse::<u16>()\n        .map_err(|e: ParseIntError| format!(\"Invalid port: {e}\"))\n}",
+        "proTip": "业务应用层推荐 anyhow::Result，底层库推荐 thiserror 枚举精确错误类型。",
+        "versionTag": "Rust Core"
+      },
+      {
+        "id": "rs_match",
+        "title": "枚举代数类型与模式匹配",
+        "category": "核心语法",
+        "difficulty": "Core",
+        "summary": "Rust 的 enum 是强力标签联合体（Tagged Union），每个变体可携带完全不同的载荷并由编译器强制穷举。",
+        "code": "enum Packet {\n    Ping(u64),\n    Payload { topic: String, bytes: Vec<u8> },\n    Disconnect,\n}\n\nfn describe(pkt: &Packet) -> String {\n    match pkt {\n        Packet::Ping(seq) => format!(\"PING #{seq}\"),\n        Packet::Payload { topic, bytes } => format!(\"{topic}: {}B\", bytes.len()),\n        Packet::Disconnect => \"BYE\".to_string(),\n    }\n}",
+        "proTip": "仅关心单个变体时使用 let Some(x) = opt else { return; }; 避免深层缩进。",
+        "versionTag": "Rust 1.65+"
+      },
+      {
+        "id": "rs_traits",
+        "title": "Trait 约束与零成本泛型",
+        "category": "类型内存",
+        "difficulty": "Intermediate",
+        "summary": "通过 impl Trait 或 where 子句实现静态单态化分发（Monomorphization），无虚表开销；需要异构集合时改用 dyn Trait。",
+        "code": "trait Summarizable {\n    fn summary(&self) -> String;\n}\n\nfn print_digest<T: Summarizable>(item: &T) {\n    println!(\"[Digest] {}\", item.summary());\n}",
+        "proTip": "当函数返回同一实现类型时优先 impl Trait，避免暴露冗长嵌套迭代器类型。",
+        "versionTag": "Rust Core"
+      },
+      {
+        "id": "rs_tokio",
+        "title": "Tokio 异步 select! 与超时控制",
+        "category": "并发异步",
+        "difficulty": "Pro",
+        "summary": "tokio::select! 并发竞速多个 Future，最先完成的分支获胜，其余未完成 Future 会被直接 drop（取消）。",
+        "code": "use tokio::time::{sleep, Duration};\n\nasync fn fetch_with_timeout() -> &'static str {\n    tokio::select! {\n        result = async { sleep(Duration::from_millis(80)).await; \"data\" } => result,\n        _ = sleep(Duration::from_millis(200)) => \"timeout\",\n    }\n}",
+        "proTip": "使用 select! 循环时注意 Cancel Safety：内部持有半读状态的分支应避免直接重建。",
+        "versionTag": "Tokio 1.x"
+      }
+    ]
+  },
+  {
+    "id": "go",
+    "name": "Go",
+    "shortBadge": "GO",
+    "accentColorHex": "#06B6D4",
+    "group": "SYSTEMS_BACKEND",
+    "tagline": "极简编译型云原生主力语言，内置 Goroutine 轻量并发与超快编译",
+    "paradigm": "命令式 / CSP 并发模型",
+    "typingDiscipline": "静态强类型 / 鸭子接口",
+    "releaseYear": 2009,
+    "creator": "Robert Griesemer, Rob Pike, Ken Thompson",
+    "useCases": ["Kubernetes / Docker", "微服务网关", "高性能网络服务"],
+    "topics": [
+      {
+        "id": "go_goroutine",
+        "title": "Goroutine、Channel 与 Worker Pool",
+        "category": "并发异步",
+        "difficulty": "Core",
+        "summary": "Go 奉行『不要通过共享内存来通信，而要通过通信来共享内存』。用带缓冲 Channel + WaitGroup 构建稳健的工作池。",
+        "code": "func processJobs(jobs <-chan int, results chan<- int, wg *sync.WaitGroup) {\n    defer wg.Done()\n    for job := range jobs {\n        results <- job * 2\n    }\n}\n\n// 必须由发送方 close(jobs)，切勿在接收方关闭 channel",
+        "proTip": "向已关闭的 channel 发送数据会直接 panic；务必保证仅有一个发送者关闭它。",
+        "versionTag": "Go 1.22+"
+      },
+      {
+        "id": "go_context",
+        "title": "Context 超时取消与 select",
+        "category": "并发异步",
+        "difficulty": "Intermediate",
+        "summary": "context.Context 沿调用链向下传递取消信号与截止时间，防止后端下游超时导致 goroutine 永久阻塞泄漏。",
+        "code": "func fetchUser(ctx context.Context, id string) (string, error) {\n    ctx, cancel := context.WithTimeout(ctx, 2*time.Second)\n    defer cancel()\n\n    select {\n    case <-ctx.Done():\n        return \"\", fmt.Errorf(\"fetchUser(%s): %w\", id, ctx.Err())\n    case res := <-queryAsync(id):\n        return res, nil\n    }\n}",
+        "proTip": "永远调用 defer cancel()，即使任务在超时前提前结束也要立即释放计时器资源。",
+        "versionTag": "Go Stdlib"
+      },
+      {
+        "id": "go_errors",
+        "title": "Error Wrapping (%w) 与 errors.Is/As",
+        "category": "实战模式",
+        "difficulty": "Core",
+        "summary": "使用 fmt.Errorf(\"...: %w\", err) 包装底层错误保留上下文链，上层用 errors.Is / errors.As 穿透判断。",
+        "code": "var ErrNotFound = errors.New(\"record not found\")\n\nfunc loadConfig(path string) error {\n    return fmt.Errorf(\"loadConfig %s: %w\", path, ErrNotFound)\n}\n\n// 调用方判断：\nif errors.Is(err, ErrNotFound) {\n    log.Println(\"Use default config\")\n}",
+        "proTip": "若不希望调用方依赖内部错误细节，请改用 %v 替代 %w 以切断解包链。",
+        "versionTag": "Go 1.13+"
+      },
+      {
+        "id": "go_slice_gotcha",
+        "title": "Slice 底层共享与 Full Slice 表达式",
+        "category": "避坑指南",
+        "difficulty": "Pro",
+        "summary": "切片 sub := arr[1:3] 仍与原切片共享底层数组，append 时若未超出 cap 会悄悄覆盖原数组后续元素！",
+        "code": "base := []int{1, 2, 3, 4}\n// 第三个索引限制 cap，强制下次 append 重新分配新底层数组\nsafeSub := base[1:3:3]\nsafeSub = append(safeSub, 99)\n// base 依然保持 [1, 2, 3, 4]，不会被污染",
+        "proTip": "Go 1.22 起 for i := range 10 循环变量每次迭代都会创建新实例，闭包捕获 bug 已成历史。",
+        "versionTag": "Go 1.22+"
+      }
+    ]
+  },
+  {
+    "id": "typescript",
+    "name": "TypeScript",
+    "shortBadge": "TS",
+    "accentColorHex": "#3178C6",
+    "group": "MOBILE_FRONTEND",
+    "tagline": "JavaScript 的结构化静态类型超集，大型前端与 Node 全栈项目标配",
+    "paradigm": "多范式 / 结构化类型系统",
+    "typingDiscipline": "静态结构类型 / 渐进式",
+    "releaseYear": 2012,
+    "creator": "Microsoft (Anders Hejlsberg)",
+    "useCases": ["React / Next.js / Vue", "Node / Deno / Bun 后端", "跨端 SDK"],
+    "topics": [
+      {
+        "id": "ts_union",
+        "title": "可辨识联合类型与 never 穷举",
+        "category": "类型内存",
+        "difficulty": "Core",
+        "summary": "通过共享字面量字段（如 kind/status）区分联合分支，并在 default 中赋值 never 让编译器拦截遗漏。",
+        "code": "type ApiState<T> =\n  | { status: \"loading\" }\n  | { status: \"ok\"; data: T }\n  | { status: \"error\"; message: string };\n\nfunction assertNever(value: never): never {\n  throw new Error(`Unhandled case: ${JSON.stringify(value)}`);\n}\n\nfunction formatState(state: ApiState<number>): string {\n  switch (state.status) {\n    case \"loading\": return \"Loading...\";\n    case \"ok\": return `Count: ${state.data}`;\n    case \"error\": return state.message;\n    default: return assertNever(state);\n  }\n}",
+        "proTip": "开启 tsconfig 的 strict: true 与 noUncheckedIndexedAccess: true 可消除大量运行时 undefined 崩溃。",
+        "versionTag": "TS 5.x"
+      },
+      {
+        "id": "ts_utility",
+        "title": "内置工具类型与 satisfies",
+        "category": "类型内存",
+        "difficulty": "Intermediate",
+        "summary": "Pick、Omit、Partial、Record 高效派生 DTO；satisfies 既校验类型契约又保留最窄字面量推导。",
+        "code": "interface User {\n  id: string;\n  name: string;\n  passwordHash: string;\n}\n\ntype PublicUser = Omit<User, \"passwordHash\">;\ntype UserDraft = Partial<Pick<User, \"name\">>;\n\nconst palette = {\n  primary: \"#38BDF8\",\n  danger: \"#FB7185\",\n} satisfies Record<string, `#${string}`>;\n// palette.primary 仍推导为字面量类型 \"#38BDF8\"",
+        "proTip": "尽量用 satisfies 替代宽泛的类型注解 const x: Record<string, string>，既验错又不丢失自动补全。",
+        "versionTag": "TS 4.9+"
+      },
+      {
+        "id": "ts_infer",
+        "title": "条件类型与 infer 类型提取",
+        "category": "实战模式",
+        "difficulty": "Pro",
+        "summary": "结合 extends 与 infer 在类型层面模式匹配，动态拆解函数返回值、Promise 载荷或数组元素类型。",
+        "code": "type UnwrapPromise<T> = T extends Promise<infer U> ? UnwrapPromise<U> : T;\ntype FirstArg<F> = F extends (first: infer A, ...rest: unknown[]) => unknown ? A : never;\n\ntype Inner = UnwrapPromise<Promise<Promise<string>>>; // string\ntype Payload = FirstArg<(id: number, flag: boolean) => void>; // number",
+        "proTip": "对外暴露库 API 时避免过多层条件嵌套类型，否则 IDE 悬停提示会变得难以阅读。",
+        "versionTag": "TS 5.x"
+      },
+      {
+        "id": "ts_type_guard",
+        "title": "自定义类型守卫 (is 谓词)",
+        "category": "核心语法",
+        "difficulty": "Intermediate",
+        "summary": "使用 param is Type 返回值签名编写运行时校验函数，将 unknown 外部数据安全收窄为强类型对象。",
+        "code": "interface MetricEvent {\n  name: string;\n  value: number;\n}\n\nfunction isMetricEvent(input: unknown): input is MetricEvent {\n  return (\n    typeof input === \"object\" &&\n    input !== null &&\n    typeof (input as MetricEvent).name === \"string\" &&\n    typeof (input as MetricEvent).value === \"number\"\n  );\n}",
+        "proTip": "真实项目中处理复杂 JSON 响应时，可结合 Zod / Valibot 生成带运行时校验的类型。",
+        "versionTag": "TS Core"
+      }
+    ]
+  },
+  {
+    "id": "javascript",
+    "name": "JavaScript",
+    "shortBadge": "JS",
+    "accentColorHex": "#FACC15",
+    "group": "MOBILE_FRONTEND",
+    "tagline": "Web 世界唯一原生浏览器脚本语言，异步事件驱动与函数式表达力",
+    "paradigm": "多范式 / 原型面向对象",
+    "typingDiscipline": "动态弱类型",
+    "releaseYear": 1995,
+    "creator": "Brendan Eich",
+    "useCases": ["浏览器 Web 应用", "Node.js 服务端", "Electron / React Native"],
+    "topics": [
+      {
+        "id": "js_eventloop",
+        "title": "事件循环：微任务 vs 宏任务",
+        "category": "并发异步",
+        "difficulty": "Intermediate",
+        "summary": "每个宏任务（setTimeout/I/O）执行完毕后，JS 引擎必须清空全部微任务队列（Promise.then/queueMicrotask）才会进入渲染或下一宏任务。",
+        "code": "console.log(\"1: sync start\");\nsetTimeout(() => console.log(\"4: macrotask timeout\"), 0);\nPromise.resolve().then(() => console.log(\"3: microtask promise\"));\nconsole.log(\"2: sync end\");\n// 精确输出顺序: 1 -> 2 -> 3 -> 4",
+        "proTip": "递归不断产生 microtask 会饿死 UI 渲染与点击事件！耗时批处理应切片调度。",
+        "versionTag": "ES2024"
+      },
+      {
+        "id": "js_immutable_array",
+        "title": "ES2023+ 非破坏性数组新方法",
+        "category": "标准库",
+        "difficulty": "Core",
+        "summary": "toSorted、toReversed、with 和 Object.groupBy 返回新副本而不篡改原数组，完美适配 React 等不可变状态管理。",
+        "code": "const items = [{ name: \"Rust\", tier: \"sys\" }, { name: \"Go\", tier: \"sys\" }, { name: \"Py\", tier: \"ai\" }];\nconst grouped = Object.groupBy(items, (item) => item.tier);\n\nconst nums = [3, 1, 4, 2];\nconst sortedCopy = nums.toSorted((a, b) => a - b); // nums 保持 [3, 1, 4, 2]",
+        "proTip": "千万记住 Array.prototype.sort() 无参数时默认按 UTF-16 字符串字典序排序，[10, 2] 会排成 [10, 2]！",
+        "versionTag": "ES2024"
+      },
+      {
+        "id": "js_abort_fetch",
+        "title": "AbortSignal.timeout 请求超时中断",
+        "category": "并发异步",
+        "difficulty": "Intermediate",
+        "summary": "使用 AbortSignal.timeout(ms) 一行代码优雅取消超时 fetch 请求，防止慢接口堆积占用连接池。",
+        "code": "async function fetchJsonWithTimeout(url, timeoutMs = 4000) {\n  const response = await fetch(url, {\n    signal: AbortSignal.timeout(timeoutMs),\n  });\n  if (!response.ok) {\n    throw new Error(`HTTP ${response.status}`);\n  }\n  return response.json();\n}",
+        "proTip": "注意区分 response.ok 校验：fetch 仅在网络断开时 reject，404/500 仍会 resolve。",
+        "versionTag": "ES2023+"
+      },
+      {
+        "id": "js_closure",
+        "title": "闭包、防抖 (Debounce) 与状态封装",
+        "category": "实战模式",
+        "difficulty": "Core",
+        "summary": "内部函数捕获外部词法作用域变量形成闭包，是实现私有状态、函数工厂以及搜索框防抖的核心基石。",
+        "code": "function debounce(fn, delayMs = 300) {\n  let timerId = null;\n  return (...args) => {\n    if (timerId !== null) clearTimeout(timerId);\n    timerId = setTimeout(() => fn(...args), delayMs);\n  };\n}",
+        "proTip": "组件卸载时记得清理内部残留 timerId，避免内存泄漏或已销毁状态更新。",
+        "versionTag": "ES6+"
+      }
+    ]
+  },
+  {
+    "id": "java",
+    "name": "Java",
+    "shortBadge": "JV",
+    "accentColorHex": "#EF4444",
+    "group": "SYSTEMS_BACKEND",
+    "tagline": "企业级稳健生态霸主，Java 21 虚拟线程与 Records 焕发现代活力",
+    "paradigm": "面向对象 + 函数式演进",
+    "typingDiscipline": "静态强类型 / JVM 字节码",
+    "releaseYear": 1995,
+    "creator": "James Gosling / Sun",
+    "useCases": ["高并发微服务", "金融核心系统", "大数据引擎 (Spark/Flink)"],
+    "topics": [
+      {
+        "id": "java_record_switch",
+        "title": "Record 与 Switch 模式匹配",
+        "category": "核心语法",
+        "difficulty": "Core",
+        "summary": "record 一行声明不可变数据载体；Java 21 支持在 switch 中直接解构 record 与类型守卫。",
+        "code": "sealed interface Shape permits Circle, Rect {}\nrecord Circle(double radius) implements Shape {}\nrecord Rect(double w, double h) implements Shape {}\n\ndouble area(Shape shape) {\n    return switch (shape) {\n        case Circle(var r) -> Math.PI * r * r;\n        case Rect(var w, var h) when w > 0 && h > 0 -> w * h;\n        case Rect ignored -> 0.0;\n    };\n}",
+        "proTip": "可在 record 的紧凑构造器 `public Circle { if (radius < 0) throw ... }` 中统一校验参数。",
+        "versionTag": "Java 21 LTS"
+      },
+      {
+        "id": "java_virtual_threads",
+        "title": "虚拟线程 (Virtual Threads)",
+        "category": "并发异步",
+        "difficulty": "Intermediate",
+        "summary": "Project Loom 虚拟线程由 JVM 调度，单机轻松创建百万级阻塞型任务，用同步写法获得异步吞吐量。",
+        "code": "try (var executor = Executors.newVirtualThreadPerTaskExecutor()) {\n    List<Future<String>> futures = urls.stream()\n        .map(url -> executor.submit(() -> fetchBlocking(url)))\n        .toList();\n    for (var future : futures) {\n        process(future.get());\n    }\n}",
+        "proTip": "千万不要池化虚拟线程！它是用完即弃的廉价对象；同时避免在虚拟线程内用 synchronized 包裹长耗时 I/O（Java 21 存在 pinning）。",
+        "versionTag": "Java 21 LTS"
+      },
+      {
+        "id": "java_streams",
+        "title": "Stream API 分组与聚合统计",
+        "category": "标准库",
+        "difficulty": "Core",
+        "summary": "Collectors.groupingBy 与 partitioningBy 可声明式完成多维聚合统计，代码紧凑且易于并行化。",
+        "code": "Map<String, Long> countByDept = employees.stream()\n    .filter(Employee::isActive)\n    .collect(Collectors.groupingBy(\n        Employee::department,\n        Collectors.counting()\n    ));",
+        "proTip": "避免在 Stream lambda 中修改外部可变集合；且流只能消费一次，重复使用会抛出 IllegalStateException。",
+        "versionTag": "Java 16+"
+      },
+      {
+        "id": "java_completable",
+        "title": "CompletableFuture 异步编排",
+        "category": "并发异步",
+        "difficulty": "Intermediate",
+        "summary": "使用 supplyAsync、thenCombine 与 exceptionally 编排非阻塞有向无环异步任务流。",
+        "code": "CompletableFuture<Report> reportFuture = userFuture\n    .thenCombine(ordersFuture, Report::merge)\n    .orTimeout(3, TimeUnit.SECONDS)\n    .exceptionally(ex -> Report.empty(ex.getMessage()));",
+        "proTip": "生产环境务必传入自定义 Executor，防止默认 ForkJoinPool.commonPool() 被慢 IO 拖垮。",
+        "versionTag": "Java 9+"
+      }
+    ]
+  },
+  {
+    "id": "cpp",
+    "name": "C++20",
+    "shortBadge": "C++",
+    "accentColorHex": "#6366F1",
+    "group": "SYSTEMS_BACKEND",
+    "tagline": "高性能游戏引擎、量化高频与基础设施底层之王，RAII 与 Ranges 现代进化",
+    "paradigm": "多范式 / 泛型与底层控制",
+    "typingDiscipline": "静态类型 / 零开销抽象",
+    "releaseYear": 1985,
+    "creator": "Bjarne Stroustrup",
+    "useCases": ["游戏引擎 (UE5)", "高频交易与数据库", "音视频与浏览器内核"],
+    "topics": [
+      {
+        "id": "cpp_smart_ptr",
+        "title": "RAII 与智能指针 (unique_ptr)",
+        "category": "类型内存",
+        "difficulty": "Core",
+        "summary": "现代 C++ 遵循『零裸指针 new/delete』。默认使用 std::unique_ptr 独占所有权，仅在真正共享时才使用 shared_ptr。",
+        "code": "#include <memory>\n#include <utility>\n\nstruct Buffer { explicit Buffer(size_t n) : size(n) {} size_t size; };\n\nauto createBuffer(size_t n) {\n    auto ptr = std::make_unique<Buffer>(n);\n    return ptr; // 自动移动语义转移所有权，零拷贝\n}",
+        "proTip": "存在循环引用风险时，其中一方必须使用 std::weak_ptr 打破引用计数死锁。",
+        "versionTag": "C++14+"
+      },
+      {
+        "id": "cpp_ranges",
+        "title": "C++20 Ranges 惰性管道",
+        "category": "标准库",
+        "difficulty": "Intermediate",
+        "summary": "std::views 配合管道符 | 构建可读性极佳的惰性数据变换链，无需生成中间临时 vector。",
+        "code": "#include <ranges>\n#include <vector>\n\nstd::vector<int> nums{1, 2, 3, 4, 5, 6};\nauto result = nums\n    | std::views::filter([](int x) { return x % 2 == 0; })\n    | std::views::transform([](int x) { return x * x; })\n    | std::views::take(2);",
+        "proTip": "视图（view）不拥有底层数据，务必保证原容器生命周期长于视图的遍历消费。",
+        "versionTag": "C++20"
+      },
+      {
+        "id": "cpp_concepts",
+        "title": "Concepts 约束泛型模板",
+        "category": "类型内存",
+        "difficulty": "Pro",
+        "summary": "Concepts 替代晦涩的 SFINAE，在编译期直接给出清晰的模板接口违规提示。",
+        "code": "#include <concepts>\n\ntemplate <typename T>\nconcept Numeric = std::integral<T> || std::floating_point<T>;\n\ntemplate <Numeric T>\nT clampValue(T val, T low, T high) {\n    return val < low ? low : (val > high ? high : val);\n}",
+        "proTip": "搭配 constexpr / consteval 可将纯计算完全前移到编译期执行。",
+        "versionTag": "C++20"
+      },
+      {
+        "id": "cpp_move",
+        "title": "移动语义与 std::move",
+        "category": "类型内存",
+        "difficulty": "Intermediate",
+        "summary": "std::move 本身不移动任何字节，它只是将左值强制转换为右值引用，使容器得以窃取内部指针而非深拷贝。",
+        "code": "std::vector<std::string> sink;\nstd::string heavy = \"huge payload...\";\nsink.push_back(std::move(heavy));\n// heavy 现处于『有效但未指定』状态，可重新赋值但勿假设其原内容",
+        "proTip": "给自定义移动构造函数加上 noexcept，std::vector 扩容时才敢启用移动而非保守拷贝。",
+        "versionTag": "C++11+"
+      }
+    ]
+  },
+  {
+    "id": "c",
+    "name": "C",
+    "shortBadge": "C",
+    "accentColorHex": "#64748B",
+    "group": "SYSTEMS_BACKEND",
+    "tagline": "现代计算世界的基石，贴近硬件内存、指针算术与操作系统内核",
+    "paradigm": "过程式 / 结构化",
+    "typingDiscipline": "静态弱类型",
+    "releaseYear": 1972,
+    "creator": "Dennis Ritchie",
+    "useCases": ["Linux 内核与驱动", "嵌入式 MCU", "语言运行时 (CPython/Lua)"],
+    "topics": [
+      {
+        "id": "c_pointers",
+        "title": "指针算术与 const 修饰方向",
+        "category": "类型内存",
+        "difficulty": "Core",
+        "summary": "从右向左读声明：`const int *p` 指针可变、指向值不可改；`int * const p` 指针本身不可改。",
+        "code": "int sum_array(const int *arr, size_t len) {\n    int total = 0;\n    for (size_t i = 0; i < len; ++i) {\n        total += *(arr + i);\n    }\n    return total;\n}",
+        "proTip": "数组传入函数后会退化为首元素指针（array decay），sizeof(arr) 将得到指针字节数而非数组长度！",
+        "versionTag": "C17"
+      },
+      {
+        "id": "c_bitwise",
+        "title": "位掩码与状态标志位操作",
+        "category": "核心语法",
+        "difficulty": "Core",
+        "summary": "嵌入式与协议栈高频操作：用 `|=` 置位、`&= ~mask` 清零、`^=` 翻转、`& mask` 检测，效率达单指令级别。",
+        "code": "#define FLAG_READ  (1u << 0)\n#define FLAG_WRITE (1u << 1)\n#define FLAG_EXEC  (1u << 2)\n\nunsigned int perms = FLAG_READ | FLAG_WRITE;\nperms &= ~FLAG_WRITE;                 // 移除写权限\nbool can_read = (perms & FLAG_READ) != 0;",
+        "proTip": "位运算务必使用无符号整数（unsigned int / uint32_t），避免有符号左移溢出触发未定义行为（UB）。",
+        "versionTag": "C99+"
+      },
+      {
+        "id": "c_struct_align",
+        "title": "结构体对齐与内存填充",
+        "category": "避坑指南",
+        "difficulty": "Intermediate",
+        "summary": "CPU 按对齐边界读取内存。合理重排字段顺序（从大到小）可大幅减少 struct padding 浪费。",
+        "code": "// 占用 24 字节（因对齐填充）\nstruct Wasteful { char a; double b; char c; };\n// 重排后仅占用 16 字节！\nstruct Compact { double b; char a; char c; };",
+        "proTip": "网络二进制协议不要直接 memcpy 未打包的 struct，应明确序列化端序与偏移量。",
+        "versionTag": "C11+"
+      }
+    ]
+  },
+  {
+    "id": "swift",
+    "name": "Swift",
+    "shortBadge": "SW",
+    "accentColorHex": "#F43F5E",
+    "group": "MOBILE_FRONTEND",
+    "tagline": "Apple 生态旗舰语言，安全、极速与现代 Actor 并发原语",
+    "paradigm": "面向协议 + 函数式 + OOP",
+    "typingDiscipline": "静态强类型 / 值语义优先",
+    "releaseYear": 2014,
+    "creator": "Chris Lattner / Apple",
+    "useCases": ["iOS / macOS / visionOS", "SwiftUI 原生界面", "Server-side Swift"],
+    "topics": [
+      {
+        "id": "sw_guard",
+        "title": "Optional 解包与 guard let 提前退出",
+        "category": "核心语法",
+        "difficulty": "Core",
+        "summary": "guard let 将快乐路径（Happy Path）留在外层主缩进，失败时立即退出，解包后的常量在整个后续作用域有效。",
+        "code": "func processOrder(id: String?, amount: Double?) -> String {\n    guard let orderId = id, let total = amount, total > 0 else {\n        return \"Invalid order input\"\n    }\n    return \"Order #\\(orderId): $\\(total)\"\n}",
+        "proTip": "生产代码中禁止随意使用 `!` 强制解包；仅在确信不可恢复的不变量处使用并附带说明。",
+        "versionTag": "Swift 5+"
+      },
+      {
+        "id": "sw_concurrency",
+        "title": "Actor 隔离与 async let 并发",
+        "category": "并发异步",
+        "difficulty": "Intermediate",
+        "summary": "actor 自动串行化内部可变状态访问，从编译期彻底消除多线程数据竞争（Data Race）。",
+        "code": "actor TokenCache {\n    private var tokens: [String: String] = [:]\n    func set(_ key: String, value: String) { tokens[key] = value }\n    func get(_ key: String) -> String? { tokens[key] }\n}\n\nfunc syncAll() async throws {\n    async let profile = fetchProfile()\n    async let feed = fetchFeed()\n    let (p, f) = try await (profile, feed)\n}",
+        "proTip": "UI 状态更新类需标注 @MainActor，保证所有视图变更自动回到主线程。",
+        "versionTag": "Swift 6"
+      },
+      {
+        "id": "sw_struct_protocol",
+        "title": "值语义 Struct 与协议默认实现",
+        "category": "类型内存",
+        "difficulty": "Core",
+        "summary": "Swift 推荐优先使用 struct + protocol 组合，传递时采用 Copy-on-Write 值语义，天然免疫共享引用副作用。",
+        "code": "protocol IdentifiableItem {\n    var id: String { get }\n}\nextension IdentifiableItem {\n    var shortId: String { String(id.prefix(6)) }\n}",
+        "proTip": "闭包捕获 self 且与对象互相持有时，务必使用 `[weak self]` 防止 ARC 引用环内存泄漏。",
+        "versionTag": "Swift Core"
+      }
+    ]
+  },
+  {
+    "id": "dart",
+    "name": "Dart",
+    "shortBadge": "DT",
+    "accentColorHex": "#0EA5E9",
+    "group": "MOBILE_FRONTEND",
+    "tagline": "Flutter 跨平台引擎核心驱动语言，AOT 原生编译与热重载体验",
+    "paradigm": "面向对象 + 函数式",
+    "typingDiscipline": "健全空安全静态类型",
+    "releaseYear": 2011,
+    "creator": "Google",
+    "useCases": ["Flutter 跨端应用", "Web / Desktop UI", "CLI 工具"],
+    "topics": [
+      {
+        "id": "dt_records_patterns",
+        "title": "Dart 3 Records 与穷举 Switch",
+        "category": "核心语法",
+        "difficulty": "Core",
+        "summary": "Dart 3 引入匿名不可变多返回值 Record 与类 Rust 的模式匹配解构，大大简化状态分发逻辑。",
+        "code": "sealed class AuthState {}\nclass SignedIn extends AuthState { final String user; SignedIn(this.user); }\nclass SignedOut extends AuthState {}\n\nString banner(AuthState state) => switch (state) {\n  SignedIn(user: var name) => 'Welcome, $name',\n  SignedOut() => 'Please sign in',\n};",
+        "proTip": "(int, String) 属于结构等价的值类型 Record，相同字段值即可直接用 == 比较。",
+        "versionTag": "Dart 3.0+"
+      },
+      {
+        "id": "dt_isolate",
+        "title": "Isolate.run 后台并行计算",
+        "category": "并发异步",
+        "difficulty": "Intermediate",
+        "summary": "Dart 是单线程事件循环，大 JSON 解析或图像处理会卡顿 60/120fps 掉帧，需用 Isolate.run 开辟独立内存隔离区。",
+        "code": "import 'dart:convert';\nimport 'dart:isolate';\n\nFuture<List<dynamic>> parseLargeJson(String rawPayload) {\n  return Isolate.run(() => jsonDecode(rawPayload) as List<dynamic>);\n}",
+        "proTip": "Isolate 间不共享可变内存，普通小异步 HTTP 请求用 async/await 即可，无需启动 Isolate。",
+        "versionTag": "Dart 2.19+"
+      },
+      {
+        "id": "dt_cascade",
+        "title": "级联操作符 (..) 与 Stream",
+        "category": "实战模式",
+        "difficulty": "Core",
+        "summary": "级联操作符 `..` 连续对同一对象调用多个方法并返回原对象，非常适合 Builder 与集合构造。",
+        "code": "final buffer = StringBuffer()\n  ..write('HTTP/1.1 ')\n  ..writeln('200 OK')\n  ..write('Content-Type: application/json');",
+        "proTip": "可空对象开头请使用 `?..` 短路级联，防止空指针。",
+        "versionTag": "Dart Core"
+      }
+    ]
+  },
+  {
+    "id": "csharp",
+    "name": "C# 12",
+    "shortBadge": "C#",
+    "accentColorHex": "#A855F7",
+    "group": "SYSTEMS_BACKEND",
+    "tagline": "兼具高性能 .NET 运行时与顶尖语法糖的生产力利器",
+    "paradigm": "面向对象 + 函数式",
+    "typingDiscipline": "静态强类型 / 可空注解",
+    "releaseYear": 2000,
+    "creator": "Anders Hejlsberg / Microsoft",
+    "useCases": ["ASP.NET Core 微服务", "Unity 游戏开发", "企业桌面与云端"],
+    "topics": [
+      {
+        "id": "cs_linq",
+        "title": "LINQ 延迟执行管道",
+        "category": "标准库",
+        "difficulty": "Core",
+        "summary": "LINQ 的 Where/Select 采用延迟迭代，直到调用 ToList()/Count()/foreach 时才真正遍历数据源。",
+        "code": "var topErrors = logs\n    .Where(entry => entry.Level == LogLevel.Error)\n    .OrderByDescending(entry => entry.Timestamp)\n    .Take(5)\n    .Select(entry => entry.Message)\n    .ToList();",
+        "proTip": "切勿对同一个延迟 IEnumerable 多次枚举，否则数据库/计算会重复触发；必要时先 .ToArray() 物化。",
+        "versionTag": ".NET 8"
+      },
+      {
+        "id": "cs_span",
+        "title": "Span<T> 零内存分配切片",
+        "category": "类型内存",
+        "difficulty": "Pro",
+        "summary": "ReadOnlySpan<char> 直接在原字符串或栈数组上截取视图，彻底消除 Substring 带来的 GC 堆内存分配。",
+        "code": "ReadOnlySpan<char> line = \"2026-12-03|INFO|Started\".AsSpan();\nint firstSep = line.IndexOf('|');\nReadOnlySpan<char> datePart = line[..firstSep]; // 零堆分配！",
+        "proTip": "Span<T> 是 ref struct，只能存在栈上，不可跨越 await 边界或装箱为 object。",
+        "versionTag": "C# 12 / .NET 8"
+      },
+      {
+        "id": "cs_records",
+        "title": "主构造函数与 Record 不可变模型",
+        "category": "核心语法",
+        "difficulty": "Core",
+        "summary": "主构造函数精简依赖注入样板代码，record with 表达式高效克隆修改少量属性的值对象。",
+        "code": "public record OrderDto(string Id, decimal Total, string Status);\n\nvar paid = new OrderDto(\"A-01\", 99.5m, \"Pending\") with { Status = \"Paid\" };",
+        "proTip": "异步方法尽量透传 CancellationToken，并在库代码中按需权衡 ConfigureAwait(false)。",
+        "versionTag": "C# 12"
+      }
+    ]
+  },
+  {
+    "id": "sql",
+    "name": "SQL",
+    "shortBadge": "SQL",
+    "accentColorHex": "#10B981",
+    "group": "SCRIPT_DATA",
+    "tagline": "声明式关系型数据查询语言，窗口函数与 CTE 是数据分析核心武器",
+    "paradigm": "声明式集合代数",
+    "typingDiscipline": "强 Schema 模式约束",
+    "releaseYear": 1974,
+    "creator": "Chamberlin & Boyce / IBM",
+    "useCases": ["PostgreSQL / MySQL / SQLite", "BI 报表分析", "事务核心账本"],
+    "topics": [
+      {
+        "id": "sql_window",
+        "title": "窗口函数 (ROW_NUMBER / LAG)",
+        "category": "核心语法",
+        "difficulty": "Intermediate",
+        "summary": "窗口函数在不折叠行的前提下完成分组排名、同比计算与滑动累加，性能远超自连接子查询。",
+        "code": "SELECT\n    dept,\n    employee,\n    salary,\n    DENSE_RANK() OVER (PARTITION BY dept ORDER BY salary DESC) AS dept_rank,\n    salary - LAG(salary) OVER (PARTITION BY dept ORDER BY salary) AS gap_prev\nFROM employees;",
+        "proTip": "注意执行顺序：FROM -> WHERE -> GROUP BY -> HAVING -> 窗口函数 -> SELECT -> ORDER BY -> LIMIT，因此无法在 WHERE 中直接过滤窗口别名。",
+        "versionTag": "ANSI SQL / PG"
+      },
+      {
+        "id": "sql_cte",
+        "title": "CTE 公用表表达式与递归查询",
+        "category": "实战模式",
+        "difficulty": "Intermediate",
+        "summary": "WITH 子句将复杂多步查询拆成清晰的流水线；WITH RECURSIVE 可单次查询组织架构树或无限级分类。",
+        "code": "WITH active_orders AS (\n    SELECT user_id, SUM(amount) AS total_spent\n    FROM orders\n    WHERE status = 'PAID'\n    GROUP BY user_id\n)\nSELECT u.name, COALESCE(a.total_spent, 0) AS ltv\nFROM users u\nLEFT JOIN active_orders a ON a.user_id = u.id;",
+        "proTip": "使用 EXISTS 替代 `IN (SELECT ...)` 处理带 NULL 值子查询，避免 NOT IN 遇到 NULL 返回空集的经典陷阱。",
+        "versionTag": "SQL-99+"
+      },
+      {
+        "id": "sql_index",
+        "title": "最左前缀索引与 SARGable 查询",
+        "category": "避坑指南",
+        "difficulty": "Pro",
+        "summary": "复合索引 (a, b, c) 遵循最左前缀原则；切忌在索引列上包裹函数（如 YEAR(created_at)），会导致索引失效全表扫描！",
+        "code": "-- 错误：索引失效\nSELECT * FROM logs WHERE DATE(created_at) = '2026-12-03';\n\n-- 正确：SARGable 范围条件走 B-Tree 索引\nSELECT * FROM logs\nWHERE created_at >= '2026-12-03 00:00:00'\n  AND created_at <  '2026-12-04 00:00:00';",
+        "proTip": "上线前用 EXPLAIN ANALYZE 检查实际 Rows 与 Seq Scan 热点。",
+        "versionTag": "B-Tree Tuning"
+      }
+    ]
+  },
+  {
+    "id": "bash",
+    "name": "Bash & CLI",
+    "shortBadge": "SH",
+    "accentColorHex": "#22C55E",
+    "group": "SCRIPT_DATA",
+    "tagline": "Unix 哲学与自动化管道艺术，排查线上故障与构建脚本必备内功",
+    "paradigm": "命令管道 / 文本流",
+    "typingDiscipline": "字符串流展开",
+    "releaseYear": 1989,
+    "creator": "Brian Fox / GNU",
+    "useCases": ["CI/CD 流水线", "日志文本提取", "服务器故障排查"],
+    "topics": [
+      {
+        "id": "sh_strict",
+        "title": "严格模式与 Trap 安全清理",
+        "category": "避坑指南",
+        "difficulty": "Core",
+        "summary": "生产脚本开头启用 `set -euo pipefail` 保证错误不静默吞掉；用 trap EXIT 确保无论成败都清理临时文件。",
+        "code": "#!/usr/bin/env bash\nset -euo pipefail\n\ntmp_dir=\"$(mktemp -d)\"\ntrap 'rm -rf \"$tmp_dir\"' EXIT\n\necho \"Working safely inside $tmp_dir\"",
+        "proTip": "所有变量展开务必加上双引号 `\"$var\"`，否则含空格路径或通配符会被拆词展开。",
+        "versionTag": "Bash 4+"
+      },
+      {
+        "id": "sh_param_exp",
+        "title": "零子进程参数展开与默认值",
+        "category": "核心语法",
+        "difficulty": "Core",
+        "summary": "使用内置 `${VAR:-default}` 与前缀后缀裁剪 `${file%.tar.gz}`，比频繁 fork sed/cut 快百倍。",
+        "code": "PORT=\"${APP_PORT:-8080}\"         # 未设置或为空时取默认值\nARCHIVE=\"release-v2.1.tar.gz\"\nBASE=\"${ARCHIVE%.tar.gz}\"         # release-v2.1\nEXT=\"${ARCHIVE##*.}\"              # gz",
+        "proTip": "需要必须提供环境变量时写 `${API_KEY:?API_KEY must be set}`，缺失直接带报错退出。",
+        "versionTag": "POSIX / Bash"
+      },
+      {
+        "id": "sh_awk_jq",
+        "title": "日志排障三剑客 (rg / awk / jq)",
+        "category": "标准库",
+        "difficulty": "Intermediate",
+        "summary": "高速检索错误行、按列聚合统计状态码频次或用 jq 过滤提取结构化 JSON 日志。",
+        "code": "# 统计 Nginx 日志出现次数最多的前 5 个状态码\nawk '{print $9}' access.log | sort | uniq -c | sort -nr | head -n 5\n\n# 过滤 5xx JSON 日志并提取路径与耗时\njq -r 'select(.status >= 500) | \"\\(.status) \\(.path) \\(.latency_ms)ms\"' api.jsonl",
+        "proTip": "使用 `xargs -P 4 -I {}` 轻松将单核命令变成 4 路并发批处理。",
+        "versionTag": "Linux CLI"
+      }
+    ]
+  },
+  {
+    "id": "git",
+    "name": "Git",
+    "shortBadge": "GIT",
+    "accentColorHex": "#F59E0B",
+    "group": "ENGINEERING_ALGO",
+    "tagline": "分布式版本控制核心技能：精准变基、二分排障与时光机救援",
+    "paradigm": "内容寻址有向无环图 (DAG)",
+    "typingDiscipline": "Commit Snapshot 图",
+    "releaseYear": 2005,
+    "creator": "Linus Torvalds",
+    "useCases": ["团队协作分支流", "历史线性清理", "回归 Bug 定位"],
+    "topics": [
+      {
+        "id": "git_rescue",
+        "title": "Reflog 时光机救援误删提交",
+        "category": "避坑指南",
+        "difficulty": "Core",
+        "summary": "只要曾经 commit 过，即使 reset --hard 或误删分支，HEAD 指针移动记录仍留在本地 reflog 中（默认保留 90 天）。",
+        "code": "# 1. 查看本地指针历史\ngit reflog -n 10\n# 2. 假设误删前位于 HEAD@{2}，直接切出抢救分支\ngit switch -c rescue-branch HEAD@{2}",
+        "proTip": "强制推送远程分支时永远用 `git push --force-with-lease` 而非 `--force`，防止覆盖队友新提交。",
+        "versionTag": "Git 2.23+"
+      },
+      {
+        "id": "git_bisect",
+        "title": "Git Bisect 二分自动定位 Regression",
+        "category": "实战模式",
+        "difficulty": "Intermediate",
+        "summary": "面对几百个历史 commit 不知哪一次引入了崩溃，git bisect 以 O(log N) 步自动或半自动锁定罪魁祸首。",
+        "code": "git bisect start\ngit bisect bad HEAD          # 当前坏版本\ngit bisect good v1.2.0       # 已知好版本\n# 配合测试脚本全自动定位：\ngit bisect run ./gradlew testDebugUnitTest\ngit bisect reset             # 定位完毕恢复现场",
+        "proTip": "run 脚本退出码 0 代表 good，1-127（除 125 跳过）代表 bad。",
+        "versionTag": "Git Core"
+      },
+      {
+        "id": "git_worktree",
+        "title": "Worktree 多分支零切换并行开发",
+        "category": "实战模式",
+        "difficulty": "Intermediate",
+        "summary": "正在开发大需求突然需要紧急修线上热补丁？用 git worktree add 在相邻目录检出分支，无需反复 stash！",
+        "code": "# 在同级目录检出 hotfix 分支，共享同一 .git 仓库存储\ngit worktree add ../repo-hotfix main -b hotfix/auth\n# 修复完成后清理\ngit worktree remove ../repo-hotfix",
+        "proTip": "每个 worktree 都有独立工作区与缓存索引，编译缓存互不污染。",
+        "versionTag": "Git 2.15+"
+      }
+    ]
+  },
+  {
+    "id": "docker",
+    "name": "Docker",
+    "shortBadge": "DKR",
+    "accentColorHex": "#2563EB",
+    "group": "ENGINEERING_ALGO",
+    "tagline": "容器镜像构建瘦身、层缓存优化与微服务本地编排实战手册",
+    "paradigm": "写时复制联合文件系统",
+    "typingDiscipline": "OCI 容器镜像规范",
+    "releaseYear": 2013,
+    "creator": "Solomon Hykes / Docker",
+    "useCases": ["一致开发环境", "CI 构建镜像", "云原生部署"],
+    "topics": [
+      {
+        "id": "dkr_multistage",
+        "title": "多阶段构建极限瘦身与非 Root 安全",
+        "category": "实战模式",
+        "difficulty": "Intermediate",
+        "summary": "编译阶段与运行阶段彻底分离，丢弃编译器/源码仅打包二进制产物；切换非 root 用户降低逃逸风险。",
+        "code": "FROM golang:1.23-alpine AS builder\nWORKDIR /src\nCOPY go.mod go.sum ./\nRUN go mod download\nCOPY . .\nRUN CGO_ENABLED=0 go build -ldflags=\"-s -w\" -o /app ./cmd/server\n\nFROM gcr.io/distroless/static-debian12:nonroot\nCOPY --from=builder /app /app\nUSER nonroot:nonroot\nENTRYPOINT [\"/app\"]",
+        "proTip": "先 COPY 依赖清单再下载依赖，最后 COPY 源码，可最大化命中 Docker 层缓存。",
+        "versionTag": "BuildKit"
+      },
+      {
+        "id": "dkr_debug",
+        "title": "容器排障与空间清理速查",
+        "category": "标准库",
+        "difficulty": "Core",
+        "summary": "实时查看容器 CPU/内存瓶颈、追踪滚动日志以及清理构建残留悬空镜像。",
+        "code": "# 实时查看最近 100 行日志\ndocker logs -f --tail 100 api-service\n# 进入运行中容器调试网络\ndocker exec -it api-service sh\n# 安全清理无用构建缓存与悬空层\ndocker system df && docker builder prune -f",
+        "proTip": "切勿忽略编写 `.dockerignore`（排除 .git、node_modules、build），否则每次构建都会向 daemon 发送数百 MB 上下文。",
+        "versionTag": "Docker CLI"
+      }
+    ]
+  },
+  {
+    "id": "patterns",
+    "name": "设计模式",
+    "shortBadge": "DP",
+    "accentColorHex": "#EC4899",
+    "group": "ENGINEERING_ALGO",
+    "tagline": "SOLID 原则落地与现代语言演进后的轻量架构模式",
+    "paradigm": "面向对象 / 组合优先",
+    "typingDiscipline": "架构抽象契约",
+    "releaseYear": 1994,
+    "creator": "GoF & Clean Architecture",
+    "useCases": ["复杂业务解耦", "插件扩展机制", "高容错网关"],
+    "topics": [
+      {
+        "id": "dp_strategy",
+        "title": "策略模式消除臃肿 if-else",
+        "category": "实战模式",
+        "difficulty": "Core",
+        "summary": "将可互换算法封装成统一接口或函数映射表，新增策略时无需修改原有分发主干（符合开闭原则 OCP）。",
+        "code": "fun interface DiscountPolicy {\n    fun apply(cents: Long): Long\n}\n\nobject PricingEngine {\n    private val policies = mapOf(\n        \"VIP\" to DiscountPolicy { cents -> (cents * 80) / 100 },\n        \"NEW_USER\" to DiscountPolicy { cents -> (cents - 1_000).coerceAtLeast(0) }\n    )\n\n    fun calculate(tier: String, cents: Long): Long =\n        policies[tier]?.apply(cents) ?: cents\n}",
+        "proTip": "在支持一等公民函数的语言中，单方法策略接口可直接用 fun interface 或函数映射表实现。",
+        "versionTag": "SOLID / OCP"
+      },
+      {
+        "id": "dp_circuit_breaker",
+        "title": "指数退避重试 + 断路器雏形",
+        "category": "并发异步",
+        "difficulty": "Pro",
+        "summary": "面对瞬时抖动结合指数退避（Exponential Backoff）与随机抖动（Jitter），避免惊群效应击垮下游。",
+        "code": "suspend fun <T> retryWithBackoff(maxAttempts: Int = 3, block: suspend () -> T): T {\n    var delayMs = 200L\n    repeat(maxAttempts - 1) {\n        try {\n            return block()\n        } catch (ex: IOException) {\n            delay(delayMs + Random.nextLong(0, 80))\n            delayMs *= 2\n        }\n    }\n    return block()\n}",
+        "proTip": "只应对幂等操作（GET/带幂等键请求）或可安全重放的瞬态错误（IOException/503）进行重试，绝不重试 400。",
+        "versionTag": "Resilience"
+      }
+    ]
+  },
+  {
+    "id": "algorithms",
+    "name": "算法模板",
+    "shortBadge": "ALG",
+    "accentColorHex": "#14B8A6",
+    "group": "ENGINEERING_ALGO",
+    "tagline": "高频面试与工程实战核心算法套路：双指针、单调栈、图搜与并查集",
+    "paradigm": "算法与数据结构",
+    "typingDiscipline": "复杂度分析",
+    "releaseYear": 1960,
+    "creator": "CS Classics",
+    "useCases": ["技术面试手撕", "路径规划与调度", "高性能索引检索"],
+    "topics": [
+      {
+        "id": "alg_sliding_window",
+        "title": "滑动窗口模板 (O(N))",
+        "category": "实战模式",
+        "difficulty": "Core",
+        "summary": "右指针扩张窗口纳入元素，当窗口违背约束时左指针收缩直至合法，每个元素至多入窗出窗各一次。",
+        "code": "fun longestUniqueSubstring(text: String): Int {\n    val lastSeen = HashMap<Char, Int>()\n    var left = 0\n    var best = 0\n    for (right in text.indices) {\n        val ch = text[right]\n        lastSeen[ch]?.let { prev -> left = maxOf(left, prev + 1) }\n        lastSeen[ch] = right\n        best = maxOf(best, right - left + 1)\n    }\n    return best\n}",
+        "proTip": "若题目涉及负数且求子数组和，滑动窗口单调性破坏，需改用『前缀和 + 哈希表』。",
+        "versionTag": "O(N) / O(K)"
+      },
+      {
+        "id": "alg_binary_search",
+        "title": "二分查找边界模板 (Lower Bound)",
+        "category": "核心语法",
+        "difficulty": "Core",
+        "summary": "采用左闭右开 `[left, right)` 或不变量循环，用 `left + (right - left) / 2` 防止整数溢出，轻松找到第一个 >= target 的位置。",
+        "code": "fun lowerBound(nums: IntArray, target: Int): Int {\n    var left = 0\n    var right = nums.size // 搜索区间 [left, right)\n    while (left < right) {\n        val mid = left + (right - left) / 2\n        if (nums[mid] >= target) right = mid else left = mid + 1\n    }\n    return left\n}",
+        "proTip": "二分不仅适用于有序数组，任何满足『答案单调性（前面全 false，后面全 true）』的最小值问题都可用二分答案求解。",
+        "versionTag": "O(log N)"
+      },
+      {
+        "id": "alg_union_find",
+        "title": "并查集 (路径压缩 + 按秩合并)",
+        "category": "类型内存",
+        "difficulty": "Intermediate",
+        "summary": "动态维护无向图连通分量与环检测，单次合并/查询摊还时间复杂度近似 O(1)（反阿克曼函数 α(N)）。",
+        "code": "class UnionFind(size: Int) {\n    private val parent = IntArray(size) { it }\n    private val rank = IntArray(size)\n\n    fun find(x: Int): Int {\n        if (parent[x] != x) parent[x] = find(parent[x])\n        return parent[x]\n    }\n\n    fun union(a: Int, b: Int): Boolean {\n        val ra = find(a); val rb = find(b)\n        if (ra == rb) return false\n        if (rank[ra] < rank[rb]) parent[ra] = rb\n        else if (rank[ra] > rank[rb]) parent[rb] = ra\n        else { parent[rb] = ra; rank[ra]++ }\n        return true\n    }\n}",
+        "proTip": "Kruskal 最小生成树、账号合并和冗余连接检测均是并查集的标准舞台。",
+        "versionTag": "O(α(N))"
+      }
+    ]
+  }
+]

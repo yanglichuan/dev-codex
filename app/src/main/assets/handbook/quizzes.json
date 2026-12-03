@@ -1,0 +1,322 @@
+[
+  {
+    "id": "q_kt_1",
+    "languageId": "kotlin",
+    "languageLabel": "Kotlin",
+    "difficulty": "Core",
+    "prompt": "以下 Kotlin 代码执行后输出是什么？",
+    "codeSnippet": "val list = listOf(1, 2, 3)\nval res = list.map { it * 2 }.also { println(\"A\") }.filter { it > 2 }\nprintln(res)",
+    "options": ["A 然后 [4, 6]", "[4, 6] 然后 A", "A 然后 [2, 4, 6]", "编译报错"],
+    "correctIndex": 0,
+    "explanation": "List 的 map 是及早求值（Eager），先完成 map 得到 [2, 4, 6]，紧接着执行 also 打印 A，最后 filter 返回 [4, 6]。",
+    "xpReward": 30
+  },
+  {
+    "id": "q_kt_2",
+    "languageId": "kotlin",
+    "languageLabel": "Kotlin",
+    "difficulty": "Intermediate",
+    "prompt": "在 ViewModel 中把冷流 Flow 转成 StateFlow 时，为什么推荐 SharingStarted.WhileSubscribed(5_000L)？",
+    "codeSnippet": "flow.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000L), Init)",
+    "options": [
+      "页面进入后台或旋转屏幕时可缓冲 5 秒，超时才取消上游收集",
+      "强制每 5 秒重新发起一次网络请求",
+      "把 StateFlow 变成只在主线程发送",
+      "限制 StateFlow 最多缓存 5 个历史状态"
+    ],
+    "correctIndex": 0,
+    "explanation": "WhileSubscribed(5000) 在最后一个订阅者消失后等待 5 秒再停止上游流，既能在配置变更重建时无缝复用流，又避免应用退到后台长期耗电。",
+    "xpReward": 40
+  },
+  {
+    "id": "q_py_1",
+    "languageId": "python",
+    "languageLabel": "Python",
+    "difficulty": "Core",
+    "prompt": "下面 Python 代码存在什么经典陷阱？输出是什么？",
+    "codeSnippet": "def add_item(val, bucket=[]):\n    bucket.append(val)\n    return bucket\n\nprint(add_item(1))\nprint(add_item(2))",
+    "options": ["[1] 和 [1, 2]", "[1] 和 [2]", "抛出 TypeError", "[1, 2] 和 [1, 2]"],
+    "correctIndex": 0,
+    "explanation": "Python 函数的默认参数在函数定义时求值一次并绑定在函数对象上，可变列表 [] 会在多次调用间被共享累积。正确写法是 bucket=None。",
+    "xpReward": 35
+  },
+  {
+    "id": "q_py_2",
+    "languageId": "python",
+    "languageLabel": "Python",
+    "difficulty": "Intermediate",
+    "prompt": "以下 Python 表达式的结果类型是什么？",
+    "codeSnippet": "x = (i * i for i in range(5))",
+    "options": ["generator（惰性生成器对象）", "tuple（元组）", "list（列表）", "set（集合）"],
+    "correctIndex": 0,
+    "explanation": "圆括号内的推导式并非元组推导式，而是生成器表达式（Generator Expression），惰性按需产出元素，节省内存。",
+    "xpReward": 30
+  },
+  {
+    "id": "q_rs_1",
+    "languageId": "rust",
+    "languageLabel": "Rust",
+    "difficulty": "Core",
+    "prompt": "以下 Rust 代码能否通过编译？为什么？",
+    "codeSnippet": "let s1 = String::from(\"hello\");\nlet s2 = s1;\nprintln!(\"{s1}\");",
+    "options": [
+      "不能编译，s1 的所有权已 Move 给了 s2",
+      "可以编译，输出 hello",
+      "可以编译，但运行时发生 double free",
+      "不能编译，String 未实现 Debug"
+    ],
+    "correctIndex": 0,
+    "explanation": "String 未实现 Copy trait，赋值给 s2 会发生所有权转移（Move），此后访问已失效的 s1 会被借用检查器拒绝。",
+    "xpReward": 35
+  },
+  {
+    "id": "q_rs_2",
+    "languageId": "rust",
+    "languageLabel": "Rust",
+    "difficulty": "Intermediate",
+    "prompt": "在 Rust 中，为什么同一作用域允许同时存在两个 &T，却不允许一个 &T 和一个 &mut T 同时活跃？",
+    "codeSnippet": null,
+    "options": [
+      "防止悬垂指针与数据竞争（共享不可变，可变必独占）",
+      "Rust 编译器不支持指针偏移",
+      "&mut T 必须始终在堆上分配",
+      "为了减少编译后的二进制体积"
+    ],
+    "correctIndex": 0,
+    "explanation": "共享读取加独占写入（Aliasing XOR Mutability）是 Rust 静态消除迭代器失效和多线程数据竞争的核心不变量。",
+    "xpReward": 40
+  },
+  {
+    "id": "q_go_1",
+    "languageId": "go",
+    "languageLabel": "Go",
+    "difficulty": "Core",
+    "prompt": "向一个已经 close() 的 Go Channel 发送数据会发生什么？",
+    "codeSnippet": "ch := make(chan int, 1)\nclose(ch)\nch <- 10",
+    "options": [
+      "运行时直接触发 panic",
+      "静默丢弃数据并返回 false",
+      "阻塞当前 Goroutine 直到超时",
+      "自动重新打开 Channel"
+    ],
+    "correctIndex": 0,
+    "explanation": "在 Go 中，向已关闭的 channel 发送数据会触发 panic；而从已关闭的 channel 读取会立即返回零值且 ok == false。",
+    "xpReward": 35
+  },
+  {
+    "id": "q_go_2",
+    "languageId": "go",
+    "languageLabel": "Go",
+    "difficulty": "Intermediate",
+    "prompt": "使用 `fmt.Errorf(\"wrap: %w\", err)` 相比 `%v` 的最大区别是什么？",
+    "codeSnippet": null,
+    "options": [
+      "%w 保留底层错误链，支持上层用 errors.Is / errors.As 匹配",
+      "%w 会自动打印完整堆栈信息",
+      "%w 性能是 %v 的十倍",
+      "%w 会把错误自动转为 nil"
+    ],
+    "correctIndex": 0,
+    "explanation": "%w 实现 Unwrap() 接口将原始错误链式挂载，使调用方能穿透多层包装精准识别哨兵错误或自定义错误类型。",
+    "xpReward": 35
+  },
+  {
+    "id": "q_js_1",
+    "languageId": "javascript",
+    "languageLabel": "JavaScript",
+    "difficulty": "Core",
+    "prompt": "下面 JavaScript 数组排序的输出结果是什么？",
+    "codeSnippet": "console.log([10, 2, 1, 20].sort());",
+    "options": [
+      "[1, 10, 2, 20]",
+      "[1, 2, 10, 20]",
+      "[20, 10, 2, 1]",
+      "抛出 TypeError"
+    ],
+    "correctIndex": 0,
+    "explanation": "无参数的 Array.prototype.sort() 会将元素转换成字符串按 UTF-16 字典序比较，\"10\" 排在 \"2\" 前面！数值排序应传 `(a, b) => a - b`。",
+    "xpReward": 30
+  },
+  {
+    "id": "q_js_2",
+    "languageId": "javascript",
+    "languageLabel": "JavaScript",
+    "difficulty": "Intermediate",
+    "prompt": "事件循环中以下代码输出的先后顺序是？",
+    "codeSnippet": "setTimeout(() => console.log('T'), 0);\nPromise.resolve().then(() => console.log('P'));\nconsole.log('S');",
+    "options": ["S -> P -> T", "S -> T -> P", "T -> P -> S", "P -> S -> T"],
+    "correctIndex": 0,
+    "explanation": "先执行同步代码 'S'，随后清空微任务队列打印 'P'，最后才从宏任务队列取出 setTimeout 回调打印 'T'。",
+    "xpReward": 35
+  },
+  {
+    "id": "q_ts_1",
+    "languageId": "typescript",
+    "languageLabel": "TypeScript",
+    "difficulty": "Intermediate",
+    "prompt": "在 TypeScript 中，`Omit<User, \"password\">` 的作用是什么？",
+    "codeSnippet": null,
+    "options": [
+      "构造一个剔除 password 属性后的新对象类型",
+      "把 password 属性变成可选属性",
+      "在运行时自动删除 JSON 中的 password 字段",
+      "将 User 中所有属性变为 readonly"
+    ],
+    "correctIndex": 0,
+    "explanation": "Omit<T, K> 是纯编译期类型工具，用于排除指定属性键，不会影响任何运行时 JS 代码。",
+    "xpReward": 30
+  },
+  {
+    "id": "q_cpp_1",
+    "languageId": "cpp",
+    "languageLabel": "C++20",
+    "difficulty": "Intermediate",
+    "prompt": "为什么建议给自定义类的移动构造函数添加 `noexcept` 关键字？",
+    "codeSnippet": "MyItem(MyItem&& other) noexcept;",
+    "options": [
+      "std::vector 扩容重分配时只有确认移动不抛异常才会用移动替代深拷贝",
+      "不加 noexcept 就无法编译 std::move",
+      "能让智能指针自动变成多线程原子安全",
+      "可以跳过析构函数执行"
+    ],
+    "correctIndex": 0,
+    "explanation": "为了满足强异常安全保证（Strong Exception Guarantee），标准库容器扩容时若移动构造可能抛异常，会保守退化为昂贵的拷贝构造。",
+    "xpReward": 45
+  },
+  {
+    "id": "q_sql_1",
+    "languageId": "sql",
+    "languageLabel": "SQL",
+    "difficulty": "Intermediate",
+    "prompt": "表上已有复合索引 `(a, b, c)`，以下哪条查询最容易无法有效利用该索引？",
+    "codeSnippet": null,
+    "options": [
+      "WHERE b = 10 AND c = 20",
+      "WHERE a = 1 AND b = 2",
+      "WHERE a = 1 AND b > 5",
+      "WHERE a = 1 AND b = 2 AND c = 3"
+    ],
+    "correctIndex": 0,
+    "explanation": "B-Tree 复合索引遵循最左前缀匹配原则，跳过最左列 a 直接查 b 和 c 通常无法定位有序前缀（除非优化器触发极少数索引跳跃扫描）。",
+    "xpReward": 35
+  },
+  {
+    "id": "q_sql_2",
+    "languageId": "sql",
+    "languageLabel": "SQL",
+    "difficulty": "Core",
+    "prompt": "使用 `ROW_NUMBER()` 与 `DENSE_RANK()` 处理并列成绩 [100, 100, 90] 时，第三名序号分别是多少？",
+    "codeSnippet": null,
+    "options": [
+      "ROW_NUMBER 为 3，DENSE_RANK 为 2",
+      "两者都是 3",
+      "ROW_NUMBER 为 2，DENSE_RANK 为 3",
+      "两者都是 2"
+    ],
+    "correctIndex": 0,
+    "explanation": "ROW_NUMBER 严格连续编号 (1,2,3)；RANK 并列跳号 (1,1,3)；DENSE_RANK 并列不跳号 (1,1,2)。",
+    "xpReward": 35
+  },
+  {
+    "id": "q_git_1",
+    "languageId": "git",
+    "languageLabel": "Git",
+    "difficulty": "Core",
+    "prompt": "为什么多人协作分支上推荐用 `git push --force-with-lease` 代替 `--force`？",
+    "codeSnippet": null,
+    "options": [
+      "它会校验远程分支是否仍指向你本地认知的旧提交，避免误覆盖他人新提交",
+      "它能自动帮你合并所有冲突",
+      "它不需要任何权限即可推送到受保护的 main 分支",
+      "它能压缩仓库历史体积"
+    ],
+    "correctIndex": 0,
+    "explanation": "--force-with-lease 是带乐观锁检查的安全强推，若远程已有队友推送的新 commit 则拒绝强推并提示先 fetch。",
+    "xpReward": 35
+  },
+  {
+    "id": "q_alg_1",
+    "languageId": "algorithms",
+    "languageLabel": "Algorithms",
+    "difficulty": "Core",
+    "prompt": "二分查找计算中点时为什么工程习惯写 `left + (right - left) / 2` 而非 `(left + right) / 2`？",
+    "codeSnippet": null,
+    "options": [
+      "避免 left + right 超出有符号整型上限发生溢出变成负数",
+      "除法运算比加法运算少一个 CPU 周期",
+      "这是为了支持浮点数索引",
+      "防止除数为零"
+    ],
+    "correctIndex": 0,
+    "explanation": "当数组长度接近 Int.MAX_VALUE 一半以上时，left + right 可能整数溢出；差值法保证中间结果永不超过 right。",
+    "xpReward": 30
+  },
+  {
+    "id": "q_alg_2",
+    "languageId": "algorithms",
+    "languageLabel": "Algorithms",
+    "difficulty": "Intermediate",
+    "prompt": "在不含负权边的加权有向图中求单源最短路径，最经典的算法及其典型复杂度（二叉堆优化）是？",
+    "codeSnippet": null,
+    "options": [
+      "Dijkstra 算法，O((V + E) log V)",
+      "Floyd-Warshall，O(V)",
+      "Kruskal 算法，O(E log E)",
+      "拓扑排序，O(V^3)"
+    ],
+    "correctIndex": 0,
+    "explanation": "Dijkstra 算法配合最小堆每次松弛当前距离最近节点，可在 O((V+E) log V) 内求得非负权图单源最短路。",
+    "xpReward": 40
+  },
+  {
+    "id": "q_java_1",
+    "languageId": "java",
+    "languageLabel": "Java",
+    "difficulty": "Intermediate",
+    "prompt": "Java 21 虚拟线程（Virtual Thread）最适合哪种工作负载？",
+    "codeSnippet": null,
+    "options": [
+      "高并发 I/O 阻塞密集型任务（大量 HTTP / DB 调用）",
+      "纯 CPU 矩阵乘法或视频编码密集计算",
+      "替代所有 GC 垃圾回收器",
+      "强制绕过数据库事务锁"
+    ],
+    "correctIndex": 0,
+    "explanation": "虚拟线程在遇到阻塞 I/O 时自动挂载卸载（unmount）释放底层载体平台线程，非常适合高并发阻塞式服务。",
+    "xpReward": 35
+  },
+  {
+    "id": "q_bash_1",
+    "languageId": "bash",
+    "languageLabel": "Bash",
+    "difficulty": "Core",
+    "prompt": "Shell 脚本开头的 `set -euo pipefail` 中 `-o pipefail` 起什么作用？",
+    "codeSnippet": null,
+    "options": [
+      "让管道 `cmd1 | cmd2` 中任意一环失败时整体返回非零退出码",
+      "限制管道只能有两个命令",
+      "把 stderr 自动重命名为 stdout",
+      "让脚本开启多线程并发执行"
+    ],
+    "correctIndex": 0,
+    "explanation": "默认情况下管道只取最后一个命令的退出码，即便上游 curl 或 grep 失败脚本也可能继续运行；pipefail 能立刻捕获上游失败。",
+    "xpReward": 35
+  },
+  {
+    "id": "q_swift_1",
+    "languageId": "swift",
+    "languageLabel": "Swift",
+    "difficulty": "Core",
+    "prompt": "Swift 中 struct 和 class 在传递与内存语义上的最核心差异是？",
+    "codeSnippet": null,
+    "options": [
+      "struct 是值类型（赋值拷贝），class 是引用类型（ARC 计数共享实例）",
+      "struct 不能拥有方法，class 可以",
+      "class 只能存放在栈内存上",
+      "struct 无法遵守任何 protocol"
+    ],
+    "correctIndex": 0,
+    "explanation": "Swift 标准库集合及绝大多数数据模型都采用 struct 值类型（辅以 Copy-on-Write），天然安全且避免意外共享修改。",
+    "xpReward": 30
+  }
+]
